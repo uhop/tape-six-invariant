@@ -6,7 +6,8 @@ export type AbsentBehavior = (ok: unknown, message?: string) => void;
 
 /**
  * Records an invariant: a counted tape-six assertion when a run is hosting it,
- * the configured absent behavior otherwise.
+ * the configured absent behavior otherwise. Inside a `tape-six-fast-check`
+ * property, a failure throws and fails the property.
  * @see https://github.com/uhop/tape-six-invariant/wiki/API#check
  */
 export declare function check(cond: unknown, message?: string | (() => string)): asserts cond;

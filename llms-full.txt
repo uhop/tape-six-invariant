@@ -152,6 +152,8 @@ globalThis[Symbol.for('tape6.invariant.host.v1')] ||= {
 
 `||=` so the first-loaded tape-six copy wins (redundant copies are functionally identical).
 
+**A property borrows the slot.** A `tape-six-fast-check` property (versions after 1.1.0) borrows the slot while it runs: its host throws on a failed `check()` and ignores a passing one, then puts the original host back. So a failed `check()` in `t.prop()` or `t.scheduler()` fails the property, which shrinks the input, and passing checks are not counted as assertions.
+
 **Cross-realm:** `Symbol.for` is shared within a realm, but each realm (worker thread, iframe, subprocess) has its own `globalThis`. tape-six already runs per worker/process and isolates per realm, so each realm's load sets its own slot.
 
 The tape-six side provides three hooks that back this protocol: `getTester()` (innermost running tester or `null`), `Tester.reportAssertion({ok, message?, marker?, operator?, expected?, actual?})` (a marker-preserving report primitive), and the host slot itself.

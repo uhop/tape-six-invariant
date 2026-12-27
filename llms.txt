@@ -28,7 +28,7 @@ Records an invariant. The default export, also available as a named export (`imp
 - `cond` — pass/fail verdict; a falsy value fails the invariant.
 - `message` — failure message, or a `() => string` thunk resolved only when needed.
 
-With a tape-six host present, reports `{ok, message, marker}` to the current test (source location at the call site). With no host, on failure runs the absent behavior; a passing check is a no-op.
+With a tape-six host present, reports `{ok, message, marker}` to the current test (source location at the call site). With no host, on failure runs the absent behavior; a passing check is a no-op. Inside a `tape-six-fast-check` property (`t.prop()` or `t.scheduler()`, versions after 1.1.0), a failed check throws and fails the property, and passing checks are not counted.
 
 ### hasHost
 
@@ -55,6 +55,7 @@ To defer to `node:assert` (or any other assertion library), bring your own impor
 
 - tape-six installs `globalThis[Symbol.for('tape6.invariant.host.v1')] = {version, report(assertion)}` at module load (`||=`, first copy wins).
 - `report` resolves the live current tester via tape-six's `getTester()` and forwards to `Tester.reportAssertion({ok, message?, marker?, operator?, expected?, actual?})`.
+- A `tape-six-fast-check` property (versions after 1.1.0) borrows the slot while it runs: its host throws on a failed `check()` and ignores a passing one, then puts the original host back.
 - A global (not a module variable) so duplicate library copies in a dependency graph share one coordination point. Each realm (worker, iframe, subprocess) has its own slot.
 
 ## Scope

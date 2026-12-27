@@ -25,6 +25,7 @@ const KEY = Symbol.for('tape6.invariant.host.v1');
 
 - **A global, not a module variable.** A production dependency graph can carry several copies/versions of this library (npm does not always dedupe across version ranges). The coordination point must be shared across all of them; only a `globalThis` slot is. This is the same precedent as the React DevTools global hook and `core-js` shared state.
 - **tape-six owns the slot.** It installs `{version, report}` at **module load** (with `||=`, so the first-loaded copy wins). Installing at load — not in `init()` — is what makes `hasHost` reliable: a test file imports tape-six before the code under test, so the slot exists before any embedded `check()` runs.
+- **A property borrows the slot.** While a `tape-six-fast-check` property runs (versions after 1.1.0), its own host is in the slot: it throws on a failed `check()`, so that the property fails and shrinks, and ignores a passing one. The property puts the original host back when it ends. So `report` can throw, and `check` lets the error through.
 - **Each realm sets its own slot.** `Symbol.for` is shared within a realm, but workers, iframes, and subprocesses each have their own `globalThis`. tape-six already isolates per realm, so the model fits without extra work.
 
 ## Control flow

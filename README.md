@@ -46,6 +46,26 @@ test('transfer enforces its invariants', t => {
 });
 ```
 
+### Find a broken invariant with generated inputs
+
+[`tape-six-fast-check`](https://www.npmjs.com/package/tape-six-fast-check) adds property tests to tape-six: it runs your code with generated inputs, and shrinks a failure to a small one. In versions after 1.1.0, a failed `check()` fails the property:
+
+```js
+import test from 'tape-six';
+import * as fc from 'fast-check';
+import 'tape-six-fast-check';
+import {Cache} from '../src/cache.js'; // its methods call check()
+
+test('a cache keeps its invariants', async t => {
+  await t.prop([fc.nat({max: 5}), fc.array(fc.nat({max: 9}))], (limit, keys) => {
+    const cache = new Cache(limit);
+    for (const key of keys) cache.set(key, key);
+  });
+});
+```
+
+The property is one assertion, so the passing checks inside it aren't counted. For more information, including the code of the cache, see [Invariants in properties](https://github.com/uhop/tape-six-fast-check/wiki/Invariants-in-properties).
+
 ### Configure production behavior
 
 By default invariants are inert in production — they cost a single global-property read. Opt into enforcement at startup:
@@ -104,6 +124,7 @@ Full documentation is in the **[wiki](https://github.com/uhop/tape-six-invariant
 ## Related packages
 
 - [tape-six](https://www.npmjs.com/package/tape-six) — the test library these invariants materialize into.
+- [tape-six-fast-check](https://www.npmjs.com/package/tape-six-fast-check) — property-based testing, which finds inputs that break an invariant.
 - [tape-six-proc](https://www.npmjs.com/package/tape-six-proc) — process-isolated test execution.
 - [tape-six-puppeteer](https://www.npmjs.com/package/tape-six-puppeteer) / [tape-six-playwright](https://www.npmjs.com/package/tape-six-playwright) — browser automation.
 
